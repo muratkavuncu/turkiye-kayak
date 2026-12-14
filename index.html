@@ -87,7 +87,7 @@ footer{text-align:center;color:var(--soft);font-size:12px;padding:0 20px 24px}
 </main>
 <footer>Veriler skiresort.info, resmi siteler ve Vikipedi'den derlendi; değişmiş olabilir. Haritadaki konumlar yaklaşıktır. Gitmeden önce merkezin kendi sitesinden kontrol et.</footer>
 <div id="tip"></div>
-<script src="resorts.js?v=13"></script>
+<script src="resorts.js?v=14"></script>
 <script>
 const R=window.RESORTS.filter(r=>r&&r.name);
 const COL={easy:'var(--easy)',intermediate:'var(--mid)',difficult:'var(--hard)',expert:'var(--xhard)'};
@@ -140,7 +140,7 @@ function mapSVG(r){
  const arranged=[];main.forEach((l,j)=>j%2?arranged.unshift(l):arranged.push(l));
  const n=arranged.length||1,x0=50,x1=W-50,cw=(x1-x0)/n;
  arranged.forEach((l,j)=>{const bx=x0+cw*(j+.5),tx=bx+(rnd()-.5)*cw*.2,rel=Math.sqrt(len(l)/3000);let ty=base-(base-(yAt(tx)+28))*Math.min(1,.22+rel*.85);ty=Math.max(ty,yAt(tx)+24);Object.assign(l,{bx,tx,ty,cw})});
- const total=km(r)||8,want=Math.max(Math.min(n,12),Math.min(28,Math.round(total/1.6)));
+ const total=km(r)||8,want=Math.max(Math.min(n,12),Math.min(20,Math.round(total/2.2)));
  const split=[['easy',r.easy_km],['intermediate',r.intermediate_km],['difficult',r.difficult_km],['expert',r.expert_km]].filter(d=>d[1]>0);
  const tot=split.reduce((a,d)=>a+d[1],0);
  let diffs=[];if(tot)split.forEach(([d,v])=>{let c=Math.max(1,Math.round(want*v/tot));while(c--)diffs.push(d)});else for(let i=0;i<want;i++)diffs.push('intermediate');
@@ -153,13 +153,13 @@ function mapSVG(r){
  const byHeight=arranged.map((l,j)=>j).sort((a,b)=>arranged[a].ty-arranged[b].ty);
  const slots=[];let left=true;while(left){left=false;for(const j of byHeight)if(count[j]>0){slots.push(j);count[j]--;left=true}}
  const per=arranged.map(()=>[]);diffs.forEach((d,i)=>{if(slots[i]!==undefined)per[slots[i]].push(d)});
- const named=(r.pistes||[]).filter(p=>p&&p.name).map(p=>({...p}));
+ const named=(r.pistes||[]).filter(p=>p&&p.name&&!/^Pist \d/.test(p.name)).map(p=>({...p}));
  let num=0;const pl=[];
  arranged.forEach((l,j)=>{const ds=per[j],k=ds.length;ds.forEach((d,i)=>{
   const side=i%2?1:-1,rank=Math.floor(i/2),lanes=Math.ceil(k/2),off=side*l.cw*(.14+.3*(rank+.5)/Math.max(lanes,1));
-  const lane=l.cw*.3/Math.max(lanes,1),amp=lane*({easy:.9,intermediate:.65,difficult:.35,expert:.1}[d]),segs={easy:5,intermediate:4,difficult:3,expert:2}[d];
-  const pts=[[l.tx,l.ty+5],[l.bx+off,l.ty+(base-l.ty)*.14]];
-  for(let m=1;m<=segs;m++){const y=l.ty+(base-l.ty)*(.14+.82*m/segs);pts.push([l.bx+off+(m<segs?(m%2?amp:-amp):0),y])}
+  const lane=l.cw*.3/Math.max(lanes,1),amp=lane*({easy:.8,intermediate:.5,difficult:.22,expert:0}[d]),segs={easy:3,intermediate:3,difficult:2,expert:2}[d];
+  const pts=[[l.tx,l.ty+5],[l.tx+off*.5,l.ty+(base-l.ty)*.12]];
+  for(let m=1;m<=segs;m++){const t=m/segs,y=l.ty+(base-l.ty)*(.12+.84*t);pts.push([l.bx+off*(.7+.8*t)+(m<segs?(m%2?amp:-amp):0),y])}
   pts.push([W/2+(l.bx-W/2)*.55+off*.3,base+6]);
   const nm=named.find(p=>p.difficulty===d&&!p.used);if(nm)nm.used=1;
   num++;const mid=pts[Math.min(pts.length-2,2+Math.floor(segs/2))];
