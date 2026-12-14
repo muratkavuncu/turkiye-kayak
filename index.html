@@ -87,7 +87,7 @@ footer{text-align:center;color:var(--soft);font-size:12px;padding:0 20px 24px}
 </main>
 <footer>Veriler skiresort.info, resmi siteler ve Vikipedi'den derlendi; değişmiş olabilir. Haritadaki konumlar yaklaşıktır. Gitmeden önce merkezin kendi sitesinden kontrol et.</footer>
 <div id="tip"></div>
-<script src="resorts.js?v=14"></script>
+<script src="resorts.js?v=15"></script>
 <script>
 const R=window.RESORTS.filter(r=>r&&r.name);
 const COL={easy:'var(--easy)',intermediate:'var(--mid)',difficult:'var(--hard)',expert:'var(--xhard)'};
@@ -162,7 +162,7 @@ function mapSVG(r){
   for(let m=1;m<=segs;m++){const t=m/segs,y=l.ty+(base-l.ty)*(.12+.84*t);pts.push([l.bx+off*(.7+.8*t)+(m<segs?(m%2?amp:-amp):0),y])}
   pts.push([W/2+(l.bx-W/2)*.55+off*.3,base+6]);
   const nm=named.find(p=>p.difficulty===d&&!p.used);if(nm)nm.used=1;
-  num++;const mid=pts[Math.min(pts.length-2,2+Math.floor(segs/2))];
+  num++;const mid=[(pts[1][0]+pts[2][0])/2,l.ty+(base-l.ty)*(.3+.25*((num%3)/2))];
   pl.push({d,num,name:nm?nm.name:null,lift:l.L,path:curve(pts),mid});
  })});
  pl.forEach(p=>{s+=`<path class="piste" data-d="${p.d}" data-n="${p.num}" d="${p.path}" fill="none" stroke="var(--card)" stroke-width="7" stroke-linecap="round" opacity=".55"/><path class="piste" data-d="${p.d}" data-n="${p.num}" d="${p.path}" fill="none" stroke="${COL[p.d]}" stroke-width="4" stroke-linecap="round" data-tip="${esc('Pist '+p.num+(p.name&&p.name!=='Pist '+p.num?' ('+p.name+')':'')+' · '+LBL[p.d]+' · '+p.lift+' liftinden')}"/>`});
