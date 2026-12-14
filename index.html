@@ -92,8 +92,8 @@ footer{text-align:center;color:var(--soft);font-size:12px;padding:0 20px 24px}
 </main>
 <footer>Veriler skiresort.info, resmi siteler ve Vikipedi'den derlendi; değişmiş olabilir. Haritadaki konumlar yaklaşıktır. Gitmeden önce merkezin kendi sitesinden kontrol et.</footer>
 <div id="tip"></div>
-<script src="resorts.js?v=16"></script>
-<script src="geo.js?v=16"></script>
+<script src="resorts.js?v=17"></script>
+<script src="geo.js?v=17"></script>
 <script>
 const R=window.RESORTS.filter(r=>r&&r.name);
 const COL={novice:'var(--novice)',easy:'var(--easy)',intermediate:'var(--mid)',difficult:'var(--hard)',expert:'var(--xhard)',freeride:'var(--free)',unknown:'var(--soft)'};
@@ -195,10 +195,10 @@ function geoModel(r){
  const lifts=g.lifts.filter(l=>near(l)&&glen(l.g)<4500).map(l=>({...l,len:glen(l.g)})).sort((a,b)=>b.len-a.len);
  lifts.forEach((l,i)=>{l.L=letter(i);l.i=i;l.bot=l.g[0];l.top=l.g[l.g.length-1]});
  const ways=g.pistes.filter(near).map(p=>({...p,d:OSMD[p.d]||'unknown',len:glen(p.g)}));
- const groups=new Map();
- ways.forEach((w,i)=>{const k=(w.n||w.ref)?(w.n||'')+'|'+(w.ref||''):'w'+i;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(w)});
+ const gmap=new Map();
+ ways.forEach((w,i)=>{const k=(w.n||w.ref)?(w.n||'')+'|'+(w.ref||''):'w'+i;if(!gmap.has(k))gmap.set(k,[]);gmap.get(k).push(w)});
  const rank=['novice','easy','intermediate','difficult','expert','freeride','unknown'];
- let list=[...groups.values()].map(ws=>{
+ let list=[...gmap.values()].map(ws=>{
   const cnt={};ws.forEach(w=>cnt[w.d]=(cnt[w.d]||0)+w.len);const d=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   const starts=ws.map(w=>w.g[0]),ends=ws.map(w=>w.g[w.g.length-1]);
   const top=starts.find(s=>!ends.some(e=>dist(s,e)<40))||starts[0],bot=ends.find(e=>!starts.some(s=>dist(s,e)<40))||ends[ends.length-1];
