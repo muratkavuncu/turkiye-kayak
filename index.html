@@ -7,7 +7,7 @@
 <meta name="description" content="Türkiye'deki kayak merkezlerinin liftleri, pist uzunlukları ve şematik pist haritaları.">
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--soft:#5b6878;--line:#dbe2ea;--accent:#1f6fd1;--novice:#3f8f1f;--easy:#1f6fd1;--mid:#d93b3b;--hard:#1d1d1d;--xhard:#1d1d1d;--free:#e07b1a;--snow:#f4f8fc;--snow2:#d9e4ef;--rock:#a9bacb;--far:#c4d4e4;--forest:#5d8a4a;--tree:#2f5d2a;--cable:#2a2f36}
-@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--ink:#e6ecf2;--soft:#9aa8b8;--line:#2a3542;--accent:#5aa2f0;--hard:#e6ecf2;--xhard:#e6ecf2;--easy:#4a90e2;--snow:#dfe7ef;--snow2:#c2cfdc;--rock:#8797a8;--far:#2c3d52;--forest:#2f4d29;--tree:#1d3a1a;--cable:#10151c}}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--ink:#e6ecf2;--soft:#9aa8b8;--line:#2a3542;--accent:#5aa2f0;--easy:#4a90e2;--snow:#dfe7ef;--snow2:#c2cfdc;--rock:#8797a8;--far:#2c3d52;--forest:#2f4d29;--tree:#1d3a1a;--cable:#10151c}}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:18px 20px 6px}
@@ -40,7 +40,7 @@ main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:12px 20px 30p
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .legend button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
 .legend button.off{opacity:.35}
-.legend i{width:18px;height:4px;border-radius:2px;display:inline-block}
+.legend i{width:18px;height:4px;border-radius:2px;display:inline-block;box-shadow:0 0 0 1px var(--line)}
 #map{width:100%;display:block;border-radius:10px;background:linear-gradient(#cfe3f6,#eef5fb)}
 @media (prefers-color-scheme:dark){#map{background:linear-gradient(#1b2b40,#22344a)}}
 #map .lift{cursor:pointer}
@@ -72,7 +72,7 @@ footer{text-align:center;color:var(--soft);font-size:12px;padding:0 20px 24px}
 <body>
 <header>
 <h1>Türkiye kayak merkezleri</h1>
-<p>Haritadan ya da listeden bir merkez seç. Pist haritaları şematiktir: lift ve pist sayıları gerçek verilerden, dağdaki yerleşim temsilidir.</p>
+<p>Haritadan ya da listeden bir merkez seç. Pist ve lift güzergâhları OpenStreetMap'teki gerçek verilerden çizildi; bir piste dokununca hangi liftten başlayıp nereye indiği görünür.</p>
 </header>
 <main>
 <section class="card">
@@ -92,8 +92,8 @@ footer{text-align:center;color:var(--soft);font-size:12px;padding:0 20px 24px}
 </main>
 <footer>Veriler skiresort.info, resmi siteler ve Vikipedi'den derlendi; değişmiş olabilir. Haritadaki konumlar yaklaşıktır. Gitmeden önce merkezin kendi sitesinden kontrol et.</footer>
 <div id="tip"></div>
-<script src="resorts.js?v=17"></script>
-<script src="geo.js?v=17"></script>
+<script src="resorts.js?v=18"></script>
+<script src="geo.js?v=18"></script>
 <script>
 const R=window.RESORTS.filter(r=>r&&r.name);
 const COL={novice:'var(--novice)',easy:'var(--easy)',intermediate:'var(--mid)',difficult:'var(--hard)',expert:'var(--xhard)',freeride:'var(--free)',unknown:'var(--soft)'};
@@ -174,7 +174,7 @@ function mapSVG(r){
  pl.forEach(p=>{s+=`<path class="piste" data-d="${p.d}" data-n="${p.num}" d="${p.path}" fill="none" stroke="var(--card)" stroke-width="7" stroke-linecap="round" opacity=".55"/><path class="piste" data-d="${p.d}" data-n="${p.num}" d="${p.path}" fill="none" stroke="${COL[p.d]}" stroke-width="4" stroke-linecap="round" data-tip="${esc('Pist '+p.num+(p.name&&p.name!=='Pist '+p.num?' ('+p.name+')':'')+' · '+LBL[p.d]+' · '+p.lift+' liftinden')}"/>`});
  arranged.forEach(l=>{const dash=l.k==='t-bar'||l.k==='button'?'7 4':'',w=l.k==='gondola'?3:2;
   s+=`<g class="lift" data-i="${l.i}" data-tip="${esc(l.L+' · '+(l.name||'İsimsiz lift')+' · '+(TYPE[l.k]||l.type||'')+(l.length_m?' · '+fmt(l.length_m)+' m':''))}"><line x1="${l.bx.toFixed(0)}" y1="${base-4}" x2="${l.tx.toFixed(0)}" y2="${l.ty.toFixed(0)}" stroke="var(--cable)" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/><line x1="${l.bx.toFixed(0)}" y1="${base-4}" x2="${l.tx.toFixed(0)}" y2="${l.ty.toFixed(0)}" stroke="transparent" stroke-width="16"/><rect x="${(l.bx-5).toFixed(0)}" y="${base-8}" width="10" height="8" fill="var(--cable)"/><rect x="${(l.tx-6).toFixed(0)}" y="${(l.ty-4).toFixed(0)}" width="12" height="8" fill="var(--cable)"/><rect x="${(l.tx-10).toFixed(0)}" y="${(l.ty-27).toFixed(0)}" width="20" height="18" rx="4" fill="var(--card)" stroke="var(--cable)"/><text x="${l.tx.toFixed(0)}" y="${(l.ty-14).toFixed(0)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${l.L}</text></g>`});
- pl.forEach(p=>{const[x,y]=p.mid,f=COL[p.d],tc=(p.d==='expert'||p.d==='difficult')?'var(--card)':'#fff';const shape=p.d==='expert'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:p.d==='intermediate'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" rx="3" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${f}" stroke="#fff" stroke-width="1.5"/>`;
+ pl.forEach(p=>{const[x,y]=p.mid,f=COL[p.d],tc='#fff';const shape=p.d==='expert'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:p.d==='intermediate'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" rx="3" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${f}" stroke="#fff" stroke-width="1.5"/>`;
   s+=`<g class="pbadge piste" data-d="${p.d}" data-n="${p.num}">${shape}<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc}">${p.num}</text></g>`});
  const vx=W/2;s+=`<g>`;[[-44,14],[-26,18],[-6,22],[16,16],[34,13]].forEach(([dx,h],i)=>{const x=vx+dx,y=base+16;s+=`<rect x="${x}" y="${y-h}" width="18" height="${h}" fill="#8a5a3b"/><polygon points="${x-2},${y-h} ${x+9},${y-h-9} ${x+20},${y-h}" fill="#5b3a26"/><rect x="${x+6}" y="${y-h+5}" width="6" height="5" fill="#fac775"/>`});s+=`</g>`;
  small.forEach((l,i)=>{const x=vx+150+i*26,y=base+30;l.bx=x;s+=`<g class="lift" data-i="${l.i}" data-tip="${esc(l.L+' · '+(l.name||'Başlangıç lifti')+' · '+(TYPE[l.k]||l.type||'')+(l.length_m?' · '+fmt(l.length_m)+' m':''))}"><line x1="${x}" y1="${y}" x2="${x+14}" y2="${y-22}" stroke="var(--cable)" stroke-width="1.6" stroke-dasharray="2 3"/><line x1="${x}" y1="${y}" x2="${x+14}" y2="${y-22}" stroke="transparent" stroke-width="14"/><text x="${x+7}" y="${y+14}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${l.L}</text></g>`});
@@ -229,7 +229,7 @@ function geoSVG(r,m){
  const dash={drag_lift:'7 4','t-bar':'7 4','j-bar':'7 4',platter:'7 4',rope_tow:'2 3',magic_carpet:'2 3'};
  m.lifts.forEach(l=>{const d=pl(l.g),[bx,by]=P(l.bot),[tx,ty]=P(l.top);
   s+=`<g class="lift" data-i="${l.i}" data-tip="${esc(l.L+' · '+(l.n||'İsimsiz lift')+' · '+(LT[l.t]||l.t)+' · '+fmtLen(l.len))}"><path d="M${d}" fill="none" stroke="var(--cable)" stroke-width="${l.t==='gondola'||l.t==='cable_car'?3:2}" ${dash[l.t]?`stroke-dasharray="${dash[l.t]}"`:''}/><path d="M${d}" fill="none" stroke="transparent" stroke-width="14"/><rect x="${(bx-4).toFixed(1)}" y="${(by-4).toFixed(1)}" width="8" height="8" fill="var(--cable)"/><rect x="${(tx-5).toFixed(1)}" y="${(ty-5).toFixed(1)}" width="10" height="10" fill="var(--cable)"/><rect x="${(tx-10).toFixed(1)}" y="${(ty-28).toFixed(1)}" width="20" height="18" rx="4" fill="var(--card)" stroke="var(--cable)"/><text x="${tx.toFixed(1)}" y="${(ty-15).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${l.L}</text></g>`});
- m.list.forEach(p=>{const w=p.ways.reduce((a,b)=>b.len>a.len?b:a),[x,y]=P(w.g[Math.floor(w.g.length*.35)]),f=COL[p.d]||'var(--soft)',dark=p.d==='difficult'||p.d==='expert',tc=dark?'var(--card)':'#fff',t=p.badge;
+ m.list.forEach(p=>{const w=p.ways.reduce((a,b)=>b.len>a.len?b:a),[x,y]=P(w.g[Math.floor(w.g.length*.35)]),f=COL[p.d]||'var(--soft)',dark=p.d==='difficult'||p.d==='expert',tc='#fff',t=p.badge;
   const shape=p.d==='expert'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${t.length>2?12:10}" fill="${f}" stroke="#fff" stroke-width="1.5"/>`;
   s+=`<g class="piste pbadge" data-d="${p.d}" data-n="${p.num}">${shape}<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="${t.length>2?9:11}" font-weight="700" fill="${tc}">${esc(t)}</text></g>`});
  const mpx=sc/111320,bar=[100,200,500,1000,2000].find(v=>v*mpx>70)||2000,bw=bar*mpx;
@@ -253,13 +253,13 @@ function pick(id){
  h+=`<div class="legend">${order.filter(d=>ds.includes(d)).map(d=>`<button data-d="${d}" aria-pressed="true"><i style="background:${COL[d]}"></i>${LBL[d]}</button>`).join('')}<button disabled style="cursor:default"><i style="background:var(--cable)"></i>Telesiyej / gondol</button><button disabled style="cursor:default"><i style="background:repeating-linear-gradient(90deg,var(--cable) 0 6px,transparent 6px 10px)"></i>Teleski</button></div>`;
  if(m){
   h+=geoSVG(r,m);
-  h+=`<div class="note">Pistler (satıra ya da harita üstüne gel / dokun):</div><div class="tw"><table class="pt"><thead><tr><th>No</th><th>Pist</th><th>Zorluk</th><th>Başladığı lift</th><th>İndiği yer</th><th>Uzunluk</th></tr></thead><tbody>${m.list.map(p=>`<tr data-n="${p.num}" data-d="${p.d}"><td><b class="pb" style="background:${COL[p.d]};${p.d==='difficult'||p.d==='expert'?'color:var(--card)':''}">${esc(p.badge)}</b></td><td>${esc(p.name||'İsimsiz')}</td><td>${LBL[p.d]}</td><td>${esc(p.from||'—')}</td><td>${p.to?(p.toLift?'<span class="lt">'+p.toLift.L+'</span> ':'')+esc(p.toLift?(p.toLift.n||LT[p.toLift.t]||'lift')+' alt istasyonu':p.to):'—'}</td><td>${fmtLen(p.len)}</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<div class="note">Pistler (satıra ya da harita üstüne gel / dokun):</div><div class="tw"><table class="pt"><thead><tr><th>No</th><th>Pist</th><th>Zorluk</th><th>Başladığı lift</th><th>İndiği yer</th><th>Uzunluk</th></tr></thead><tbody>${m.list.map(p=>`<tr data-n="${p.num}" data-d="${p.d}"><td><b class="pb" style="background:${COL[p.d]}">${esc(p.badge)}</b></td><td>${esc(p.name||'İsimsiz')}</td><td>${LBL[p.d]}</td><td>${esc(p.from||'—')}</td><td>${p.to?(p.toLift?'<span class="lt">'+p.toLift.L+'</span> ':'')+esc(p.toLift?(p.toLift.n||LT[p.toLift.t]||'lift')+' alt istasyonu':p.to):'—'}</td><td>${fmtLen(p.len)}</td></tr>`).join('')}</tbody></table></div>`;
   h+=`<div class="tw"><table><thead><tr><th></th><th>Lift</th><th>Tür</th><th>Uzunluk</th></tr></thead><tbody>${m.lifts.map(l=>`<tr data-i="${l.i}"><td><span class="lt">${l.L}</span></td><td>${esc(l.n||'İsimsiz')}</td><td>${esc(LT[l.t]||l.t)}</td><td>${fmtLen(l.len)}</td></tr>`).join('')}</tbody></table></div>`;
   h+=`<div class="note">Pist ve lift güzergâhları <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıcıları</a> verisinden çizildi; oklar iniş yönünü gösterir. Üstteki sayılar: ${(r.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">kaynak ${i+1}</a>`).join(', ')||'—'}.</div>`;
  }else{
   h+=mapSVG(r);
   const PL=mapSVG.pistes||[];
-  if(PL.length)h+=`<div class="note">Pistler (üstüne gel ya da dokun):</div><div class="plist">${PL.map(p=>`<button data-n="${p.num}" data-d="${p.d}"><b style="background:${COL[p.d]};${p.d==='difficult'||p.d==='expert'?'color:var(--card)':''}">${p.num}</b>${LBL[p.d]}${p.name?' · '+esc(p.name):''} · ${p.lift}</button>`).join('')}</div>`;
+  if(PL.length)h+=`<div class="note">Pistler (üstüne gel ya da dokun):</div><div class="plist">${PL.map(p=>`<button data-n="${p.num}" data-d="${p.d}"><b style="background:${COL[p.d]}">${p.num}</b>${LBL[p.d]}${p.name?' · '+esc(p.name):''} · ${p.lift}</button>`).join('')}</div>`;
   if(lifts.length)h+=`<div class="tw"><table><thead><tr><th></th><th>Lift</th><th>Tür</th><th>Uzunluk</th></tr></thead><tbody>${lifts.map((l,i)=>`<tr data-i="${i}"><td><span class="lt">${letter(i)}</span></td><td>${esc(l.name||'İsimsiz')}</td><td>${esc(TYPE[kind(l.type)]||l.type||'')}</td><td>${l.length_m?fmt(l.length_m)+' m':'—'}</td></tr>`).join('')}</tbody></table></div>`;
   h+=`<div class="note">Bu merkezin pist güzergâhları OpenStreetMap'te yok, bu yüzden harita şematik. Kaynak: ${(r.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(', ')||'—'}</div>`;
  }
