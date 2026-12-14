@@ -6,8 +6,8 @@
 <title>Türkiye kayak merkezleri · şematik pist haritaları</title>
 <meta name="description" content="Türkiye'deki kayak merkezlerinin liftleri, pist uzunlukları ve şematik pist haritaları.">
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--soft:#5b6878;--line:#dbe2ea;--accent:#1f6fd1;--easy:#3f8f1f;--mid:#1f6fd1;--hard:#d93b3b;--xhard:#1d1d1d;--snow:#f4f8fc;--snow2:#d9e4ef;--rock:#a9bacb;--far:#c4d4e4;--forest:#5d8a4a;--tree:#2f5d2a;--cable:#2a2f36}
-@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--ink:#e6ecf2;--soft:#9aa8b8;--line:#2a3542;--accent:#5aa2f0;--xhard:#e6ecf2;--snow:#dfe7ef;--snow2:#c2cfdc;--rock:#8797a8;--far:#2c3d52;--forest:#2f4d29;--tree:#1d3a1a;--cable:#10151c}}
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--soft:#5b6878;--line:#dbe2ea;--accent:#1f6fd1;--novice:#3f8f1f;--easy:#1f6fd1;--mid:#d93b3b;--hard:#1d1d1d;--xhard:#1d1d1d;--free:#e07b1a;--snow:#f4f8fc;--snow2:#d9e4ef;--rock:#a9bacb;--far:#c4d4e4;--forest:#5d8a4a;--tree:#2f5d2a;--cable:#2a2f36}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--ink:#e6ecf2;--soft:#9aa8b8;--line:#2a3542;--accent:#5aa2f0;--hard:#e6ecf2;--xhard:#e6ecf2;--easy:#4a90e2;--snow:#dfe7ef;--snow2:#c2cfdc;--rock:#8797a8;--far:#2c3d52;--forest:#2f4d29;--tree:#1d3a1a;--cable:#10151c}}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:18px 20px 6px}
@@ -47,6 +47,11 @@ main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:12px 20px 30p
 #map .lift:hover line,#map .lift.on line{stroke:var(--accent);stroke-width:3.5}
 #map .piste{cursor:pointer}
 #map.focus .piste:not(.hot){opacity:.15}
+#map.geo{background:none}
+.tw{overflow-x:auto;margin-top:6px}
+.pt td,.pt th{white-space:nowrap}
+tr[data-n]{cursor:pointer}
+.pb{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 4px;border-radius:12px;color:#fff;font-size:11px;font-weight:700}
 .plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .plist button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:3px 10px 3px 4px;font:inherit;font-size:13px;cursor:pointer}
 .plist b,.lt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:11px;color:#fff;font-size:12px;font-weight:700}
@@ -87,11 +92,12 @@ footer{text-align:center;color:var(--soft);font-size:12px;padding:0 20px 24px}
 </main>
 <footer>Veriler skiresort.info, resmi siteler ve Vikipedi'den derlendi; değişmiş olabilir. Haritadaki konumlar yaklaşıktır. Gitmeden önce merkezin kendi sitesinden kontrol et.</footer>
 <div id="tip"></div>
-<script src="resorts.js?v=15"></script>
+<script src="resorts.js?v=16"></script>
+<script src="geo.js?v=16"></script>
 <script>
 const R=window.RESORTS.filter(r=>r&&r.name);
-const COL={easy:'var(--easy)',intermediate:'var(--mid)',difficult:'var(--hard)',expert:'var(--xhard)'};
-const LBL={easy:'Kolay',intermediate:'Orta',difficult:'Zor',expert:'Çok zor'};
+const COL={novice:'var(--novice)',easy:'var(--easy)',intermediate:'var(--mid)',difficult:'var(--hard)',expert:'var(--xhard)',freeride:'var(--free)',unknown:'var(--soft)'};
+const LBL={novice:'Başlangıç',easy:'Kolay',intermediate:'Orta',difficult:'Zor',expert:'Uzman',freeride:'Serbest',unknown:'Belirtilmemiş'};
 const TYPE={gondola:'Gondol',chairlift:'Telesiyej','t-bar':'Teleski',button:'Düğmeli teleski',carpet:'Yürüyen bant','rope tow':'İp lift','j-bar':'Teleski',cable:'Teleferik'};
 const fmt=n=>n==null?'—':Number(n).toLocaleString('tr-TR');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -114,7 +120,7 @@ function drawList(){
  let rows=R.filter(r=>(r.name+' '+r.province).toLocaleLowerCase('tr').includes(q));
  const val={top:r=>r.top_m||0,km:r=>km(r)||0,lifts:r=>r.lift_count??(r.lifts||[]).length};
  rows.sort(k==='name'?(a,b)=>a.name.localeCompare(b.name,'tr'):(a,b)=>val[k](b)-val[k](a));
- document.getElementById('list').innerHTML=rows.map(r=>`<li data-id="${r.id}" class="${cur&&cur.id===r.id?'on':''}"><span>${esc(r.name)}</span><small>${esc(r.province||'')}${r.top_m?' · '+fmt(r.top_m)+' m':''}</small></li>`).join('')||'<li>Sonuç yok</li>';
+ document.getElementById('list').innerHTML=rows.map(r=>`<li data-id="${r.id}" class="${cur&&cur.id===r.id?'on':''}"><span>${esc(r.name)}</span><small>${esc(r.province||'')}${k==='top'&&r.top_m?' · '+fmt(r.top_m)+' m':k==='km'&&km(r)?' · '+fmt(km(r))+' km':k==='lifts'&&val.lifts(r)?' · '+val.lifts(r)+' lift':''}</small></li>`).join('')||'<li>Sonuç yok</li>';
  document.querySelectorAll('#list li[data-id]').forEach(li=>li.onclick=()=>pick(li.dataset.id));
 }
 function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
@@ -168,7 +174,7 @@ function mapSVG(r){
  pl.forEach(p=>{s+=`<path class="piste" data-d="${p.d}" data-n="${p.num}" d="${p.path}" fill="none" stroke="var(--card)" stroke-width="7" stroke-linecap="round" opacity=".55"/><path class="piste" data-d="${p.d}" data-n="${p.num}" d="${p.path}" fill="none" stroke="${COL[p.d]}" stroke-width="4" stroke-linecap="round" data-tip="${esc('Pist '+p.num+(p.name&&p.name!=='Pist '+p.num?' ('+p.name+')':'')+' · '+LBL[p.d]+' · '+p.lift+' liftinden')}"/>`});
  arranged.forEach(l=>{const dash=l.k==='t-bar'||l.k==='button'?'7 4':'',w=l.k==='gondola'?3:2;
   s+=`<g class="lift" data-i="${l.i}" data-tip="${esc(l.L+' · '+(l.name||'İsimsiz lift')+' · '+(TYPE[l.k]||l.type||'')+(l.length_m?' · '+fmt(l.length_m)+' m':''))}"><line x1="${l.bx.toFixed(0)}" y1="${base-4}" x2="${l.tx.toFixed(0)}" y2="${l.ty.toFixed(0)}" stroke="var(--cable)" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/><line x1="${l.bx.toFixed(0)}" y1="${base-4}" x2="${l.tx.toFixed(0)}" y2="${l.ty.toFixed(0)}" stroke="transparent" stroke-width="16"/><rect x="${(l.bx-5).toFixed(0)}" y="${base-8}" width="10" height="8" fill="var(--cable)"/><rect x="${(l.tx-6).toFixed(0)}" y="${(l.ty-4).toFixed(0)}" width="12" height="8" fill="var(--cable)"/><rect x="${(l.tx-10).toFixed(0)}" y="${(l.ty-27).toFixed(0)}" width="20" height="18" rx="4" fill="var(--card)" stroke="var(--cable)"/><text x="${l.tx.toFixed(0)}" y="${(l.ty-14).toFixed(0)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${l.L}</text></g>`});
- pl.forEach(p=>{const[x,y]=p.mid,f=COL[p.d],tc=p.d==='expert'?'var(--card)':'#fff';const shape=p.d==='expert'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:p.d==='intermediate'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" rx="3" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${f}" stroke="#fff" stroke-width="1.5"/>`;
+ pl.forEach(p=>{const[x,y]=p.mid,f=COL[p.d],tc=(p.d==='expert'||p.d==='difficult')?'var(--card)':'#fff';const shape=p.d==='expert'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:p.d==='intermediate'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" rx="3" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${f}" stroke="#fff" stroke-width="1.5"/>`;
   s+=`<g class="pbadge piste" data-d="${p.d}" data-n="${p.num}">${shape}<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc}">${p.num}</text></g>`});
  const vx=W/2;s+=`<g>`;[[-44,14],[-26,18],[-6,22],[16,16],[34,13]].forEach(([dx,h],i)=>{const x=vx+dx,y=base+16;s+=`<rect x="${x}" y="${y-h}" width="18" height="${h}" fill="#8a5a3b"/><polygon points="${x-2},${y-h} ${x+9},${y-h-9} ${x+20},${y-h}" fill="#5b3a26"/><rect x="${x+6}" y="${y-h+5}" width="6" height="5" fill="#fac775"/>`});s+=`</g>`;
  small.forEach((l,i)=>{const x=vx+150+i*26,y=base+30;l.bx=x;s+=`<g class="lift" data-i="${l.i}" data-tip="${esc(l.L+' · '+(l.name||'Başlangıç lifti')+' · '+(TYPE[l.k]||l.type||'')+(l.length_m?' · '+fmt(l.length_m)+' m':''))}"><line x1="${x}" y1="${y}" x2="${x+14}" y2="${y-22}" stroke="var(--cable)" stroke-width="1.6" stroke-dasharray="2 3"/><line x1="${x}" y1="${y}" x2="${x+14}" y2="${y-22}" stroke="transparent" stroke-width="14"/><text x="${x+7}" y="${y+14}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${l.L}</text></g>`});
@@ -177,35 +183,96 @@ function mapSVG(r){
  mapSVG.pistes=pl;
  return s+'</svg>';
 }
+const OSMD={novice:'novice',easy:'easy',intermediate:'intermediate',advanced:'difficult',expert:'expert',freeride:'freeride',extreme:'expert'};
+const LT={gondola:'Gondol',cable_car:'Teleferik',chair_lift:'Telesiyej',mixed_lift:'Karma lift',drag_lift:'Teleski','t-bar':'Teleski','j-bar':'Teleski',platter:'Düğmeli teleski',rope_tow:'İp lift',magic_carpet:'Yürüyen bant',zip_line:'Zipline'};
+const dist=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b[1]-a[1])*t,dn=(b[0]-a[0])*t,x=Math.sin(dl/2)**2+Math.cos(a[1]*t)*Math.cos(b[1]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const glen=g=>{let s=0;for(let i=1;i<g.length;i++)s+=dist(g[i-1],g[i]);return s};
+const fmtLen=m=>m>=1000?(m/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})+' km':Math.round(m/10)*10+' m';
+function geoModel(r){
+ const g=(window.GEO||{})[r.id];if(!g||g.pistes.length<3)return null;
+ const pts=[...g.pistes,...g.lifts].flatMap(f=>f.g),med=i=>pts.map(p=>p[i]).sort((a,b)=>a-b)[pts.length>>1],c=[med(0),med(1)];
+ const near=f=>dist(f.g[f.g.length>>1],c)<6000;
+ const lifts=g.lifts.filter(l=>near(l)&&glen(l.g)<4500).map(l=>({...l,len:glen(l.g)})).sort((a,b)=>b.len-a.len);
+ lifts.forEach((l,i)=>{l.L=letter(i);l.i=i;l.bot=l.g[0];l.top=l.g[l.g.length-1]});
+ const ways=g.pistes.filter(near).map(p=>({...p,d:OSMD[p.d]||'unknown',len:glen(p.g)}));
+ const groups=new Map();
+ ways.forEach((w,i)=>{const k=(w.n||w.ref)?(w.n||'')+'|'+(w.ref||''):'w'+i;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(w)});
+ const rank=['novice','easy','intermediate','difficult','expert','freeride','unknown'];
+ let list=[...groups.values()].map(ws=>{
+  const cnt={};ws.forEach(w=>cnt[w.d]=(cnt[w.d]||0)+w.len);const d=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const starts=ws.map(w=>w.g[0]),ends=ws.map(w=>w.g[w.g.length-1]);
+  const top=starts.find(s=>!ends.some(e=>dist(s,e)<40))||starts[0],bot=ends.find(e=>!starts.some(s=>dist(s,e)<40))||ends[ends.length-1];
+  return {ways:ws,d,name:ws[0].n,ref:ws[0].ref,len:ws.reduce((a,w)=>a+w.len,0),top,bot}});
+ const groups=list;list=list.filter(p=>p.name||p.ref||p.len>250);
+ list.sort((a,b)=>rank.indexOf(a.d)-rank.indexOf(b.d)||(b.len-a.len));
+ const near1=(pt,arr,key,max)=>{let best=null,bd=max;for(const o of arr){const q=key(o),dd=dist(pt,q);if(dd<bd){bd=dd;best=o}}return best};
+ list.forEach((p,i)=>{p.num=i+1;p.badge=p.ref&&String(p.ref).length<=3?String(p.ref):String(i+1);
+  const sl=near1(p.top,lifts,l=>l.top,350);p.from=sl?sl.L+' · '+(sl.n||LT[sl.t]||'lift'):null;
+  const el=near1(p.bot,lifts,l=>l.bot,300),ep=near1(p.bot,g.places||[],o=>o.c,450);
+  p.to=el?el.L+' · '+(el.n||LT[el.t]||'lift')+' alt istasyonu':ep?ep.n:null;p.toLift=el;p.toPlace=!el&&ep});
+ const places=(g.places||[]).filter(o=>dist(o.c,c)<6000&&['hotel','chalet','alpine_hut','guest_house'].includes(o.k));
+ groups.filter(p=>!list.includes(p)).forEach(p=>{p.num=0;p.badge=''});
+ return {lifts,list,groups,places,ways};
+}
+function geoSVG(r,m){
+ const all=[...m.ways.flatMap(w=>w.g),...m.lifts.flatMap(l=>l.g)];
+ let x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1]));
+ const kx=Math.cos((y0+y1)/2*Math.PI/180),W=900,pad=34;
+ let sc=(W-2*pad)/((x1-x0)*kx||1e-4),Hc=(y1-y0)*sc;if(Hc>640){sc=640/(y1-y0);Hc=640}
+ const H=Math.max(360,Hc+2*pad),ox=(W-(x1-x0)*kx*sc)/2,oy=(H-Hc)/2;
+ const P=p=>[ox+(p[0]-x0)*kx*sc,oy+(y1-p[1])*sc],pl=g=>g.map(p=>P(p).map(v=>v.toFixed(1)).join(' ')).join(' L');
+ let s=`<svg id="map" class="geo" viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="${esc(r.name)} pist haritası">`;
+ s+=`<rect width="${W}" height="${H.toFixed(0)}" fill="var(--snow)"/>`;
+ m.places.forEach(o=>{const[x,y]=P(o.c);if(x<0||y<0||x>W||y>H)return;s+=`<g data-tip="${esc(o.n)}"><rect x="${(x-5).toFixed(1)}" y="${(y-3).toFixed(1)}" width="10" height="8" fill="#8a5a3b"/><polygon points="${(x-7).toFixed(1)},${(y-3).toFixed(1)} ${x.toFixed(1)},${(y-9).toFixed(1)} ${(x+7).toFixed(1)},${(y-3).toFixed(1)}" fill="#5b3a26"/></g>`});
+ m.groups.forEach(p=>p.ways.forEach(w=>{const d=pl(w.g),c=COL[p.d]||'var(--soft)';s+=`<path class="piste" data-d="${p.d}" data-n="${p.num}" d="M${d}" fill="none" stroke="var(--card)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><path class="piste" data-d="${p.d}" data-n="${p.num}" d="M${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${p.d==='unknown'?'stroke-dasharray="6 4"':''} data-tip="${esc(p.badge+' · '+(p.name||'İsimsiz pist')+' · '+(LBL[p.d]||'')+' · '+fmtLen(p.len))}"/>`;
+  const a=w.g[Math.floor(w.g.length*.6)],b=w.g[Math.min(w.g.length-1,Math.floor(w.g.length*.6)+1)];if(w.len>200&&a&&b&&a!==b){const[ax,ay]=P(a),[bx,by]=P(b),ang=Math.atan2(by-ay,bx-ax)*180/Math.PI;s+=`<path class="piste" data-d="${p.d}" data-n="${p.num}" d="M-4 -4 L2 0 L-4 4" transform="translate(${((ax+bx)/2).toFixed(1)} ${((ay+by)/2).toFixed(1)}) rotate(${ang.toFixed(0)})" fill="none" stroke="var(--card)" stroke-width="1.6"/>`}}));
+ const dash={drag_lift:'7 4','t-bar':'7 4','j-bar':'7 4',platter:'7 4',rope_tow:'2 3',magic_carpet:'2 3'};
+ m.lifts.forEach(l=>{const d=pl(l.g),[bx,by]=P(l.bot),[tx,ty]=P(l.top);
+  s+=`<g class="lift" data-i="${l.i}" data-tip="${esc(l.L+' · '+(l.n||'İsimsiz lift')+' · '+(LT[l.t]||l.t)+' · '+fmtLen(l.len))}"><path d="M${d}" fill="none" stroke="var(--cable)" stroke-width="${l.t==='gondola'||l.t==='cable_car'?3:2}" ${dash[l.t]?`stroke-dasharray="${dash[l.t]}"`:''}/><path d="M${d}" fill="none" stroke="transparent" stroke-width="14"/><rect x="${(bx-4).toFixed(1)}" y="${(by-4).toFixed(1)}" width="8" height="8" fill="var(--cable)"/><rect x="${(tx-5).toFixed(1)}" y="${(ty-5).toFixed(1)}" width="10" height="10" fill="var(--cable)"/><rect x="${(tx-10).toFixed(1)}" y="${(ty-28).toFixed(1)}" width="20" height="18" rx="4" fill="var(--card)" stroke="var(--cable)"/><text x="${tx.toFixed(1)}" y="${(ty-15).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${l.L}</text></g>`});
+ m.list.forEach(p=>{const w=p.ways.reduce((a,b)=>b.len>a.len?b:a),[x,y]=P(w.g[Math.floor(w.g.length*.35)]),f=COL[p.d]||'var(--soft)',dark=p.d==='difficult'||p.d==='expert',tc=dark?'var(--card)':'#fff',t=p.badge;
+  const shape=p.d==='expert'?`<rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${f}" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${t.length>2?12:10}" fill="${f}" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<g class="piste pbadge" data-d="${p.d}" data-n="${p.num}">${shape}<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="${t.length>2?9:11}" font-weight="700" fill="${tc}">${esc(t)}</text></g>`});
+ const mpx=sc/111320,bar=[100,200,500,1000,2000].find(v=>v*mpx>70)||2000,bw=bar*mpx;
+ s+=`<g><rect x="14" y="${(H-34).toFixed(0)}" width="${(bw+20).toFixed(0)}" height="24" rx="4" fill="var(--card)" opacity=".85"/><line x1="24" y1="${(H-18).toFixed(0)}" x2="${(24+bw).toFixed(1)}" y2="${(H-18).toFixed(0)}" stroke="var(--ink)" stroke-width="2"/><text x="${(24+bw/2).toFixed(1)}" y="${(H-22).toFixed(0)}" text-anchor="middle" font-size="11" fill="var(--ink)">${fmtLen(bar)}</text></g>`;
+ s+=`<g transform="translate(${W-26} 30)"><polygon points="0,-14 6,4 0,0 -6,4" fill="var(--ink)"/><text y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">K</text></g>`;
+ return s+'</svg>';
+}
 function pick(id){
  cur=R.find(r=>r.id===id)||R[0];off.clear();
  history.replaceState(null,'','#'+cur.id);
  document.querySelectorAll('#turkey .dot').forEach(g=>g.classList.toggle('on',g.dataset.id===cur.id));
  drawList();
- const r=cur,K=km(r),lifts=r.lifts||[];
+ const r=cur,K=km(r),lifts=r.lifts||[],m=geoModel(r);
  const parts=[['easy',r.easy_km],['intermediate',r.intermediate_km],['difficult',r.difficult_km],['expert',r.expert_km]].filter(d=>d[1]>0);
  const sum=parts.reduce((a,d)=>a+d[1],0);
  let h=`<div class="head"><h2>${esc(r.name)}</h2><span>${esc(r.province||'')}</span></div>`;
  h+=`<div class="stats"><div class="stat"><b>${fmt(r.top_m)} m</b><small>Zirve</small></div><div class="stat"><b>${fmt(r.base_m)} m</b><small>Etek</small></div><div class="stat"><b>${K?fmt(K)+' km':'—'}</b><small>Toplam pist</small></div><div class="stat"><b>${fmt(r.lift_count??(lifts.length||null))}</b><small>Lift</small></div></div>`;
  if(sum)h+=`<div class="bar">${parts.map(([d,v])=>`<span style="width:${v/sum*100}%;background:${COL[d]}" title="${LBL[d]} ${fmt(v)} km"></span>`).join('')}</div><div class="note" style="margin:0">${parts.map(([d,v])=>LBL[d]+' '+fmt(v)+' km').join(' · ')}</div>`;
- h+=`<div class="legend">${['easy','intermediate','difficult','expert'].filter(d=>parts.some(p=>p[0]===d)).map(d=>`<button data-d="${d}" aria-pressed="true"><i style="background:${COL[d]}"></i>${LBL[d]}</button>`).join('')}<button disabled style="cursor:default"><i style="background:#444"></i>Telesiyej / gondol</button><button disabled style="cursor:default"><i style="background:repeating-linear-gradient(90deg,#444 0 6px,transparent 6px 10px)"></i>Teleski</button></div>`;
- h+=mapSVG(r);
- const PL=mapSVG.pistes||[];
- if(PL.length)h+=`<div class="note">Pistler (üstüne gel ya da dokun):</div><div class="plist">${PL.map(p=>`<button data-n="${p.num}" data-d="${p.d}"><b style="background:${COL[p.d]};${p.d==='expert'?'color:var(--card)':''}">${p.num}</b>${LBL[p.d]}${p.name&&p.name!=='Pist '+p.num?' · '+esc(p.name):''} · ${p.lift}</button>`).join('')}</div>`;
- if(lifts.length)h+=`<table><thead><tr><th></th><th>Lift</th><th>Tür</th><th>Uzunluk</th></tr></thead><tbody>${lifts.map((l,i)=>`<tr data-i="${i}"><td><span class="lt">${letter(i)}</span></td><td>${esc(l.name||'İsimsiz')}</td><td>${esc(TYPE[kind(l.type)]||l.type||'')}</td><td>${l.length_m?fmt(l.length_m)+' m':'—'}</td></tr>`).join('')}</tbody></table>`;
- const named=(r.pistes||[]).filter(p=>p&&p.name);
- if(named.length)h+=`<div class="note">Bilinen pistler:</div><div class="pistes">${named.map(p=>{const d=(p.difficulty||'').toLowerCase(),c=d.startsWith('e')&&!d.startsWith('ex')?'easy':d.startsWith('i')?'intermediate':d.startsWith('d')?'difficult':d.startsWith('ex')?'expert':null;return`<span style="border-color:${c?COL[c]:'var(--line)'}">${esc(p.name)}</span>`}).join('')}</div>`;
- if(r.note)h+=`<div class="note">${esc(r.note)}</div>`;
- h+=`<div class="note">Harita şematiktir. Kaynak: ${(r.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(', ')||'—'}</div>`;
+ const ds=m?[...new Set(m.groups.map(p=>p.d))]:parts.map(p=>p[0]);
+ const order=['novice','easy','intermediate','difficult','expert','freeride','unknown'];
+ h+=`<div class="legend">${order.filter(d=>ds.includes(d)).map(d=>`<button data-d="${d}" aria-pressed="true"><i style="background:${COL[d]}"></i>${LBL[d]}</button>`).join('')}<button disabled style="cursor:default"><i style="background:var(--cable)"></i>Telesiyej / gondol</button><button disabled style="cursor:default"><i style="background:repeating-linear-gradient(90deg,var(--cable) 0 6px,transparent 6px 10px)"></i>Teleski</button></div>`;
+ if(m){
+  h+=geoSVG(r,m);
+  h+=`<div class="note">Pistler (satıra ya da harita üstüne gel / dokun):</div><div class="tw"><table class="pt"><thead><tr><th>No</th><th>Pist</th><th>Zorluk</th><th>Başladığı lift</th><th>İndiği yer</th><th>Uzunluk</th></tr></thead><tbody>${m.list.map(p=>`<tr data-n="${p.num}" data-d="${p.d}"><td><b class="pb" style="background:${COL[p.d]};${p.d==='difficult'||p.d==='expert'?'color:var(--card)':''}">${esc(p.badge)}</b></td><td>${esc(p.name||'İsimsiz')}</td><td>${LBL[p.d]}</td><td>${esc(p.from||'—')}</td><td>${p.to?(p.toLift?'<span class="lt">'+p.toLift.L+'</span> ':'')+esc(p.toLift?(p.toLift.n||LT[p.toLift.t]||'lift')+' alt istasyonu':p.to):'—'}</td><td>${fmtLen(p.len)}</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<div class="tw"><table><thead><tr><th></th><th>Lift</th><th>Tür</th><th>Uzunluk</th></tr></thead><tbody>${m.lifts.map(l=>`<tr data-i="${l.i}"><td><span class="lt">${l.L}</span></td><td>${esc(l.n||'İsimsiz')}</td><td>${esc(LT[l.t]||l.t)}</td><td>${fmtLen(l.len)}</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<div class="note">Pist ve lift güzergâhları <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıcıları</a> verisinden çizildi; oklar iniş yönünü gösterir. Üstteki sayılar: ${(r.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">kaynak ${i+1}</a>`).join(', ')||'—'}.</div>`;
+ }else{
+  h+=mapSVG(r);
+  const PL=mapSVG.pistes||[];
+  if(PL.length)h+=`<div class="note">Pistler (üstüne gel ya da dokun):</div><div class="plist">${PL.map(p=>`<button data-n="${p.num}" data-d="${p.d}"><b style="background:${COL[p.d]};${p.d==='difficult'||p.d==='expert'?'color:var(--card)':''}">${p.num}</b>${LBL[p.d]}${p.name?' · '+esc(p.name):''} · ${p.lift}</button>`).join('')}</div>`;
+  if(lifts.length)h+=`<div class="tw"><table><thead><tr><th></th><th>Lift</th><th>Tür</th><th>Uzunluk</th></tr></thead><tbody>${lifts.map((l,i)=>`<tr data-i="${i}"><td><span class="lt">${letter(i)}</span></td><td>${esc(l.name||'İsimsiz')}</td><td>${esc(TYPE[kind(l.type)]||l.type||'')}</td><td>${l.length_m?fmt(l.length_m)+' m':'—'}</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<div class="note">Bu merkezin pist güzergâhları OpenStreetMap'te yok, bu yüzden harita şematik. Kaynak: ${(r.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(', ')||'—'}</div>`;
+ }
  const d=document.getElementById('detail');d.innerHTML=h;
- d.querySelectorAll('.legend button[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.d;off.has(k)?off.delete(k):off.add(k);b.classList.toggle('off',off.has(k));b.setAttribute('aria-pressed',!off.has(k));d.querySelectorAll('.piste').forEach(p=>p.style.opacity=off.has(p.dataset.d)?.08:1)});
+ d.querySelectorAll('.legend button[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.d;off.has(k)?off.delete(k):off.add(k);b.classList.toggle('off',off.has(k));b.setAttribute('aria-pressed',!off.has(k));d.querySelectorAll('#map .piste').forEach(p=>p.style.opacity=off.has(p.dataset.d)?.08:'');d.querySelectorAll('tr[data-n],.plist button').forEach(t=>t.style.display=off.has(t.dataset.d)?'none':'')});
  const tip=document.getElementById('tip');
- d.querySelectorAll('[data-tip]').forEach(el=>{el.onmousemove=e=>{tip.textContent=el.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(innerWidth-250,e.clientX+12)+'px';tip.style.top=e.clientY+14+'px'};el.onmouseleave=()=>tip.style.opacity=0;el.onclick=el.onmousemove});
- const map=d.querySelector('#map'),hot=n=>{map.classList.toggle('focus',n!=null);map.querySelectorAll('.piste').forEach(e=>e.classList.toggle('hot',e.dataset.n==n))};
- d.querySelectorAll('.plist button,#map .piste[data-n]').forEach(el=>{el.addEventListener('mouseenter',()=>hot(el.dataset.n));el.addEventListener('mouseleave',()=>hot(null));el.addEventListener('click',()=>hot(map.classList.contains('focus')&&map.querySelector('.hot')?.dataset.n===el.dataset.n?null:el.dataset.n))});
+ d.querySelectorAll('[data-tip]').forEach(el=>{el.onmousemove=e=>{tip.textContent=el.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(innerWidth-250,e.clientX+12)+'px';tip.style.top=e.clientY+14+'px'};el.onmouseleave=()=>tip.style.opacity=0;el.addEventListener('click',el.onmousemove)});
+ const map=d.querySelector('#map');let pinned=null;
+ const hot=n=>{map.classList.toggle('focus',n!=null);map.querySelectorAll('.piste').forEach(e=>e.classList.toggle('hot',e.dataset.n==n));d.querySelectorAll('tr[data-n]').forEach(t=>t.classList.toggle('on',t.dataset.n==n))};
+ d.querySelectorAll('.plist button,tr[data-n],#map .piste[data-n]').forEach(el=>{el.addEventListener('mouseenter',()=>hot(el.dataset.n));el.addEventListener('mouseleave',()=>hot(pinned));el.addEventListener('click',()=>{pinned=pinned===el.dataset.n?null:el.dataset.n;hot(pinned);if(pinned&&el.tagName==='TR')map.scrollIntoView({behavior:'smooth',block:'nearest'})})});
  const hl=i=>{d.querySelectorAll('.lift').forEach(g=>g.classList.toggle('on',g.dataset.i==i));d.querySelectorAll('tr[data-i]').forEach(t=>t.classList.toggle('on',t.dataset.i==i))};
  d.querySelectorAll('.lift,tr[data-i]').forEach(el=>{el.addEventListener('mouseenter',()=>hl(el.dataset.i));el.addEventListener('mouseleave',()=>hl(-1))});
- if(innerWidth<860&&event&&event.type==='click')d.scrollIntoView({behavior:'smooth'});
+ if(innerWidth<860&&window.event&&window.event.type==='click')d.scrollIntoView({behavior:'smooth'});
 }
 document.getElementById('q').oninput=drawList;document.getElementById('sort').onchange=drawList;
 drawTurkey();pick((location.hash||'').slice(1)||'kartalkaya');
