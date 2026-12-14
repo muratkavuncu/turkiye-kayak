@@ -148,7 +148,7 @@ window.RESORTS=[
 },
 {
 "id": "palandoken",
-"name": "Palandöken (Ejder 3200)",
+"name": "Palandöken",
 "province": "Erzurum",
 "lat": 39.87,
 "lon": 41.273,
@@ -260,7 +260,7 @@ window.RESORTS=[
 },
 {
 "id": "konakli",
-"name": "Konaklı (Ejder 3200)",
+"name": "Konaklı",
 "province": "Erzurum",
 "lat": 39.77,
 "lon": 41.2,
@@ -432,7 +432,7 @@ window.RESORTS=[
 },
 {
 "id": "kartalkaya",
-"name": "Kartalkaya (incl. Dorukkaya)",
+"name": "Kartalkaya (Dorukkaya dahil)",
 "province": "Bolu",
 "lat": 40.62,
 "lon": 31.75,
@@ -542,7 +542,7 @@ window.RESORTS=[
 },
 {
 "id": "kartepe",
-"name": "Kartepe (Green Park Resort)",
+"name": "Kartepe",
 "province": "Kocaeli",
 "lat": 40.66,
 "lon": 30.08,
@@ -637,7 +637,7 @@ window.RESORTS=[
 },
 {
 "id": "ilgaz",
-"name": "Ilgaz Mountain Resort",
+"name": "Ilgaz",
 "province": "Kastamonu",
 "lat": 41.07,
 "lon": 33.72,
