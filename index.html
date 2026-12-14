@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkiye kayak merkezleri · şematik pist haritaları</title>
+<meta name="description" content="Türkiye'deki kayak merkezlerinin liftleri, pist uzunlukları ve şematik pist haritaları.">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--soft:#5b6878;--line:#dbe2ea;--accent:#1f6fd1;--easy:#3f8f1f;--mid:#1f6fd1;--hard:#d93b3b;--xhard:#1d1d1d;--snow:#eef3f8;--snow2:#dce6ef;--rock:#b4c3d2}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--ink:#e6ecf2;--soft:#9aa8b8;--line:#2a3542;--accent:#5aa2f0;--xhard:#e6ecf2}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 20px 6px}
+h1{font-size:22px;margin:0 0 2px;font-weight:600}
+header p{margin:0;color:var(--soft);font-size:13px}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:12px 20px 30px;max-width:1400px;margin:0 auto}
+@media (max-width:860px){main{grid-template-columns:1fr;padding:10px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+#turkey{width:100%;display:block}
+#turkey .dot{cursor:pointer}
+#turkey .dot circle{transition:r .15s}
+#turkey .dot:hover circle,#turkey .dot.on circle{r:7}
+.controls{display:flex;gap:8px;margin:10px 0}
+.controls input,.controls select{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+#list{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
+@media (max-width:860px){#list{max-height:none}}
+#list li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer}
+#list li:hover{background:var(--bg)}
+#list li.on{background:var(--accent);color:#fff}
+#list li.on small{color:#e8f1ff}
+#list small{color:var(--soft);white-space:nowrap}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px}
+.head h2{margin:0;font-size:20px;font-weight:600}
+.head span{color:var(--soft);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+.stat{background:var(--bg);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-size:18px;font-weight:600}
+.stat small{color:var(--soft);font-size:12px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0 2px;background:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.legend button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.legend button.off{opacity:.35}
+.legend i{width:18px;height:4px;border-radius:2px;display:inline-block}
+#map{width:100%;display:block;border-radius:10px;background:linear-gradient(#cfe3f6,#eef5fb)}
+@media (prefers-color-scheme:dark){#map{background:linear-gradient(#1b2b40,#22344a)}}
+#map .lift{cursor:pointer}
+#map .lift:hover line,#map .lift.on line{stroke:var(--accent);stroke-width:3}
+#map .piste{transition:opacity .2s}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:6px 9px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .1s;max-width:240px;z-index:5}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:500;font-size:12px}
+tr.on td{background:var(--bg)}
+.note{color:var(--soft);font-size:12px;margin-top:10px}
+.note a{color:var(--accent)}
+.pistes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pistes span{font-size:13px;border-radius:20px;padding:2px 10px;border:1px solid var(--line)}
+footer{text-align:center;color:var(--soft);font-size:12px;padding:0 20px 24px}
+</style>
+</head>
+<body>
+<header>
+<h1>Türkiye kayak merkezleri</h1>
+<p>Haritadan ya da listeden bir merkez seç. Pist haritaları şematiktir: lift ve pist sayıları gerçek verilerden, dağdaki yerleşim temsilidir.</p>
+</header>
+<main>
+<section class="card">
+<svg id="turkey" viewBox="0 0 640 300" role="img" aria-label="Kayak merkezlerinin Türkiye haritasındaki yerleri"></svg>
+<div class="controls">
+<input id="q" type="search" placeholder="Merkez ya da il ara" aria-label="Merkez ya da il ara">
+<select id="sort" aria-label="Sırala">
+<option value="top">Zirve yüksekliği</option>
+<option value="km">Pist uzunluğu</option>
+<option value="lifts">Lift sayısı</option>
+<option value="name">İsim</option>
+</select>
+</div>
+<ul id="list"></ul>
+</section>
+<section class="card" id="detail"></section>
+</main>
+<footer>Veriler skiresort.info, resmi siteler ve Vikipedi'den derlendi; değişmiş olabilir. Gitmeden önce merkezin kendi sitesinden kontrol et.</footer>
+<div id="tip"></div>
+<script src="resorts.js"></script>
+<script>
+const R=window.RESORTS.filter(r=>r&&r.name);
+const COL={easy:'var(--easy)',intermediate:'var(--mid)',difficult:'var(--hard)',expert:'var(--xhard)'};
+const LBL={easy:'Kolay',intermediate:'Orta',difficult:'Zor',expert:'Çok zor'};
+const TYPE={gondola:'Gondol',chairlift:'Telesiyej','t-bar':'Teleski',button:'Düğmeli teleski',carpet:'Yürüyen bant','rope tow':'İp lift','j-bar':'Teleski',cable:'Teleferik'};
+const fmt=n=>n==null?'—':Number(n).toLocaleString('tr-TR');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kind=t=>{t=(t||'').toLowerCase();if(/gondol|cabin|kabin|cable car|teleferik/.test(t))return'gondola';if(/chair|siyej/.test(t))return'chairlift';if(/carpet|bant|conveyor/.test(t))return'carpet';if(/rope|ip/.test(t))return'rope tow';if(/button|platter|düğme/.test(t))return'button';return't-bar'};
+const km=r=>r.slope_km??((r.easy_km||0)+(r.intermediate_km||0)+(r.difficult_km||0)||null);
+const off=new Set();let cur=null;
+
+const OUT=[[26.6,41.9],[28,42],[29.1,41.2],[31.3,41.1],[33.3,42],[35.2,42],[36.9,41.3],[38.4,40.9],[40,41],[41.5,41.5],[42.8,41.6],[43.6,41.1],[43.7,40.1],[44.8,39.7],[44.4,38.4],[44.3,37.2],[42.8,37.3],[41.2,37.1],[39,36.7],[38,36.85],[36.6,36.8],[36.2,36],[35.8,36.3],[36,36.6],[34.6,36.8],[33.6,36.2],[32.5,36.1],[31,36.8],[30.4,36.3],[29.6,36.2],[28.2,36.7],[27.4,37],[26.4,38.3],[26.7,39.4],[26.1,40],[26.2,40.6],[26,41]];
+const P=(lon,lat)=>[(lon-25.6)/(45.2-25.6)*620+10,(42.3-lat)/(42.3-35.7)*280+10];
+function drawTurkey(){
+ const s=document.getElementById('turkey');
+ let h=`<path d="M${OUT.map(p=>P(...p).map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>`;
+ for(const r of R){if(r.lat==null||r.lon==null)continue;const[x,y]=P(r.lon,r.lat);
+  h+=`<g class="dot" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.name)}"><title>${esc(r.name)} · ${esc(r.province)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--card)" stroke-width="1.5"/></g>`}
+ s.innerHTML=h;
+ s.querySelectorAll('.dot').forEach(g=>{g.onclick=()=>pick(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter')pick(g.dataset.id)}});
+}
+function drawList(){
+ const q=document.getElementById('q').value.toLocaleLowerCase('tr'),k=document.getElementById('sort').value;
+ let rows=R.filter(r=>(r.name+' '+r.province).toLocaleLowerCase('tr').includes(q));
+ const val={top:r=>r.top_m||0,km:r=>km(r)||0,lifts:r=>r.lift_count??(r.lifts||[]).length};
+ rows.sort(k==='name'?(a,b)=>a.name.localeCompare(b.name,'tr'):(a,b)=>val[k](b)-val[k](a));
+ document.getElementById('list').innerHTML=rows.map(r=>`<li data-id="${r.id}" class="${cur&&cur.id===r.id?'on':''}"><span>${esc(r.name)}</span><small>${esc(r.province||'')}${r.top_m?' · '+fmt(r.top_m)+' m':''}</small></li>`).join('')||'<li>Sonuç yok</li>';
+ document.querySelectorAll('#list li[data-id]').forEach(li=>li.onclick=()=>pick(li.dataset.id));
+}
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function mapSVG(r){
+ const W=760,H=430,base=360,peakY=70,rnd=rng(r.id);
+ const peaks=[[20,base],[110,base-140-rnd()*40],[220,peakY+40+rnd()*40],[330+rnd()*60,peakY],[470,peakY+30+rnd()*40],[590,base-150-rnd()*40],[740,base]];
+ let ridge='M'+peaks.map(p=>p.map(v=>v.toFixed(0)).join(' ')).join(' L')+' Z';
+ const yAt=x=>{for(let i=0;i<peaks.length-1;i++){const[a,b]=[peaks[i],peaks[i+1]];if(x>=a[0]&&x<=b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return base};
+ let s=`<svg id="map" viewBox="0 0 ${W} ${H+40}" role="img" aria-label="${esc(r.name)} şematik pist haritası">`;
+ s+=`<path d="${ridge}" fill="var(--snow)" stroke="var(--rock)" stroke-width="1.2"/>`;
+ for(let i=1;i<peaks.length-1;i++){const p=peaks[i];s+=`<path d="M${p[0]} ${p[1]} L${p[0]+40} ${p[1]+55} L${p[0]+70} ${p[1]+30} Z" fill="var(--snow2)"/>`}
+ for(let i=0;i<14;i++){const x=i<7?20+i*16+rnd()*8:600+(i-7)*18+rnd()*8,h=18+rnd()*16;s+=`<polygon points="${x},${base+4} ${x+8},${base+4-h} ${x+16},${base+4}" fill="#3b6d11" opacity=".85"/>`}
+ // altitude scale
+ if(r.base_m&&r.top_m){s+=`<text x="${W-8}" y="${peakY+4}" text-anchor="end" font-size="12" fill="var(--soft)">${fmt(r.top_m)} m</text><text x="${W-8}" y="${base+18}" text-anchor="end" font-size="12" fill="var(--soft)">${fmt(r.base_m)} m</text>`}
+ const lifts=(r.lifts||[]).map((l,i)=>({...l,k:kind(l.type),i}));
+ const maxLen=Math.max(400,...lifts.map(l=>l.length_m||0));
+ const n=Math.max(lifts.length,1),span=560,x0=100;
+ const tops=[];
+ lifts.forEach((l,j)=>{
+  const bx=x0+span*(j+.5)/n+(rnd()-.5)*20;
+  const rel=l.length_m?l.length_m/maxLen:.35;
+  const lean=(rnd()-.5)*120*rel;
+  let tx=bx+lean,ty=base-(base-yAt(tx)-12)*Math.min(1,.15+rel*.9);
+  ty=Math.max(ty,yAt(tx)+10);
+  tops.push([tx,ty,bx]);l.g=[bx,base+2,tx,ty];
+ });
+ // pistes: count per difficulty proportional to km
+ const split=[['easy',r.easy_km],['intermediate',r.intermediate_km],['difficult',r.difficult_km],['expert',r.expert_km]].filter(d=>d[1]>0);
+ const tot=split.reduce((a,d)=>a+d[1],0)||1,want=Math.max(4,Math.min(16,Math.round((km(r)||8)/2.5)));
+ const plist=[];split.forEach(([d,v])=>{let c=Math.max(1,Math.round(want*v/tot));while(c--)plist.push(d)});
+ const named=(r.pistes||[]).filter(p=>p&&p.name);
+ const src=tops.length?tops:[[380,peakY+20,380]];
+ plist.sort((a,b)=>['easy','intermediate','difficult','expert'].indexOf(b)-['easy','intermediate','difficult','expert'].indexOf(a));
+ plist.forEach((d,i)=>{
+  const t=src[i%src.length],sx=t[0]+(rnd()-.5)*16,sy=t[1]+4;
+  const steep=d==='expert'?.4:d==='difficult'?.7:d==='intermediate'?1.1:1.6;
+  const ex=Math.min(W-30,Math.max(30,t[2]+(rnd()-.5)*140*steep)),ey=base-2;
+  const c1x=sx+(rnd()-.5)*180*steep,c2x=ex+(rnd()-.5)*160*steep;
+  const nm=named.find(p=>(p.difficulty||'').toLowerCase().startsWith(d.slice(0,3))&&!p.used);if(nm)nm.used=1;
+  s+=`<path class="piste" data-d="${d}" d="M${sx.toFixed(0)} ${sy.toFixed(0)} C${c1x.toFixed(0)} ${(sy+(ey-sy)*.35).toFixed(0)} ${c2x.toFixed(0)} ${(sy+(ey-sy)*.7).toFixed(0)} ${ex.toFixed(0)} ${ey}" fill="none" stroke="${COL[d]}" stroke-width="3.5" stroke-linecap="round" data-tip="${esc((nm?nm.name+' · ':'')+LBL[d]+' pist')}"/>`;
+ });
+ lifts.forEach(l=>{const[bx,by,tx,ty]=l.g;const dash=l.k==='t-bar'||l.k==='button'?'6 4':l.k==='carpet'||l.k==='rope tow'?'2 3':'';const w=l.k==='gondola'?2.6:1.6;
+  s+=`<g class="lift" data-i="${l.i}" data-tip="${esc((l.name||'İsimsiz lift')+' · '+(TYPE[l.k]||l.type||'')+(l.length_m?' · '+fmt(l.length_m)+' m':''))}"><line x1="${bx.toFixed(0)}" y1="${by}" x2="${tx.toFixed(0)}" y2="${ty.toFixed(0)}" stroke="#444" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/><line x1="${bx.toFixed(0)}" y1="${by}" x2="${tx.toFixed(0)}" y2="${ty.toFixed(0)}" stroke="transparent" stroke-width="14"/><circle cx="${bx.toFixed(0)}" cy="${by}" r="3" fill="#444"/><circle cx="${tx.toFixed(0)}" cy="${ty.toFixed(0)}" r="3.5" fill="#444"/></g>`});
+ s+=`<rect x="${W/2-50}" y="${base-14}" width="100" height="22" rx="3" fill="#8a5a3b"/><rect x="${W/2-38}" y="${base-8}" width="10" height="8" fill="#fac775"/><rect x="${W/2-5}" y="${base-8}" width="10" height="8" fill="#fac775"/><rect x="${W/2+28}" y="${base-8}" width="10" height="8" fill="#fac775"/>`;
+ s+=`<text x="${W/2}" y="${base+30}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(r.name)} · tesisler</text>`;
+ if(!lifts.length)s+=`<text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--soft)">Bu merkez için lift listesi bulunamadı</text>`;
+ return s+'</svg>';
+}
+function pick(id){
+ cur=R.find(r=>r.id===id)||R[0];off.clear();
+ history.replaceState(null,'','#'+cur.id);
+ document.querySelectorAll('#turkey .dot').forEach(g=>g.classList.toggle('on',g.dataset.id===cur.id));
+ drawList();
+ const r=cur,K=km(r),lifts=r.lifts||[];
+ const parts=[['easy',r.easy_km],['intermediate',r.intermediate_km],['difficult',r.difficult_km],['expert',r.expert_km]].filter(d=>d[1]>0);
+ const sum=parts.reduce((a,d)=>a+d[1],0);
+ let h=`<div class="head"><h2>${esc(r.name)}</h2><span>${esc(r.province||'')}</span></div>`;
+ h+=`<div class="stats"><div class="stat"><b>${fmt(r.top_m)} m</b><small>Zirve</small></div><div class="stat"><b>${fmt(r.base_m)} m</b><small>Etek</small></div><div class="stat"><b>${K?fmt(K)+' km':'—'}</b><small>Toplam pist</small></div><div class="stat"><b>${fmt(r.lift_count??(lifts.length||null))}</b><small>Lift</small></div></div>`;
+ if(sum)h+=`<div class="bar">${parts.map(([d,v])=>`<span style="width:${v/sum*100}%;background:${COL[d]}" title="${LBL[d]} ${fmt(v)} km"></span>`).join('')}</div><div class="note" style="margin:0">${parts.map(([d,v])=>LBL[d]+' '+fmt(v)+' km').join(' · ')}</div>`;
+ h+=`<div class="legend">${['easy','intermediate','difficult','expert'].filter(d=>parts.some(p=>p[0]===d)).map(d=>`<button data-d="${d}" aria-pressed="true"><i style="background:${COL[d]}"></i>${LBL[d]}</button>`).join('')}<button disabled style="cursor:default"><i style="background:#444"></i>Telesiyej / gondol</button><button disabled style="cursor:default"><i style="background:repeating-linear-gradient(90deg,#444 0 6px,transparent 6px 10px)"></i>Teleski</button></div>`;
+ h+=mapSVG(r);
+ if(lifts.length)h+=`<table><thead><tr><th>Lift</th><th>Tür</th><th>Uzunluk</th></tr></thead><tbody>${lifts.map((l,i)=>`<tr data-i="${i}"><td>${esc(l.name||'İsimsiz')}</td><td>${esc(TYPE[kind(l.type)]||l.type||'')}</td><td>${l.length_m?fmt(l.length_m)+' m':'—'}</td></tr>`).join('')}</tbody></table>`;
+ const named=(r.pistes||[]).filter(p=>p&&p.name);
+ if(named.length)h+=`<div class="note">Bilinen pistler:</div><div class="pistes">${named.map(p=>{const d=(p.difficulty||'').toLowerCase(),c=d.startsWith('e')&&!d.startsWith('ex')?'easy':d.startsWith('i')?'intermediate':d.startsWith('d')?'difficult':d.startsWith('ex')?'expert':null;return`<span style="border-color:${c?COL[c]:'var(--line)'}">${esc(p.name)}</span>`}).join('')}</div>`;
+ if(r.note)h+=`<div class="note">${esc(r.note)}</div>`;
+ h+=`<div class="note">Harita şematiktir. Kaynak: ${(r.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(', ')||'—'}</div>`;
+ const d=document.getElementById('detail');d.innerHTML=h;
+ d.querySelectorAll('.legend button[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.d;off.has(k)?off.delete(k):off.add(k);b.classList.toggle('off',off.has(k));b.setAttribute('aria-pressed',!off.has(k));d.querySelectorAll('.piste').forEach(p=>p.style.opacity=off.has(p.dataset.d)?.08:1)});
+ const tip=document.getElementById('tip');
+ d.querySelectorAll('[data-tip]').forEach(el=>{el.onmousemove=e=>{tip.textContent=el.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(innerWidth-250,e.clientX+12)+'px';tip.style.top=e.clientY+14+'px'};el.onmouseleave=()=>tip.style.opacity=0;el.onclick=el.onmousemove});
+ const hl=i=>{d.querySelectorAll('.lift').forEach(g=>g.classList.toggle('on',g.dataset.i==i));d.querySelectorAll('tr[data-i]').forEach(t=>t.classList.toggle('on',t.dataset.i==i))};
+ d.querySelectorAll('.lift,tr[data-i]').forEach(el=>{el.addEventListener('mouseenter',()=>hl(el.dataset.i));el.addEventListener('mouseleave',()=>hl(-1))});
+ if(innerWidth<860&&event&&event.type==='click')d.scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('q').oninput=drawList;document.getElementById('sort').onchange=drawList;
+drawTurkey();pick((location.hash||'').slice(1)||'kartalkaya');
+</script>
+</body>
+</html>
