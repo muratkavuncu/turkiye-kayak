@@ -79,7 +79,7 @@ footer{text-align:center;color:var(--soft);font-size:12px;padding:0 20px 24px}
 </section>
 <section class="card" id="detail"></section>
 </main>
-<footer>Veriler skiresort.info, resmi siteler ve Vikipedi'den derlendi; değişmiş olabilir. Gitmeden önce merkezin kendi sitesinden kontrol et.</footer>
+<footer>Veriler skiresort.info, resmi siteler ve Vikipedi'den derlendi; değişmiş olabilir. Haritadaki konumlar yaklaşıktır. Gitmeden önce merkezin kendi sitesinden kontrol et.</footer>
 <div id="tip"></div>
 <script src="resorts.js"></script>
 <script>
@@ -97,7 +97,7 @@ const OUT=[[26.6,41.9],[28,42],[29.1,41.2],[31.3,41.1],[33.3,42],[35.2,42],[36.9
 const P=(lon,lat)=>[(lon-25.6)/(45.2-25.6)*620+10,(42.3-lat)/(42.3-35.7)*280+10];
 function drawTurkey(){
  const s=document.getElementById('turkey');
- let h=`<path d="M${OUT.map(p=>P(...p).map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>`;
+ let h=`<path d="M${OUT.map(p=>P(...p).map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="var(--line)" fill-opacity=".55" stroke="var(--soft)" stroke-opacity=".5" stroke-width="1"/>`;
  for(const r of R){if(r.lat==null||r.lon==null)continue;const[x,y]=P(r.lon,r.lat);
   h+=`<g class="dot" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.name)}"><title>${esc(r.name)} · ${esc(r.province)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--card)" stroke-width="1.5"/></g>`}
  s.innerHTML=h;
